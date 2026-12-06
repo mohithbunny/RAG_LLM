@@ -48,6 +48,7 @@ The first run downloads the embedding model (~130 MB) from Hugging Face. After t
 | `ingest.py` | Load → chunk → embed → store in Chroma |
 | `rag_chain.py` | Retriever + prompt + ChatGroq chain (`RAGPipeline`) |
 | `app.py` | Streamlit chat UI with streaming answers and source citations |
+| `pages/1_Chunk_Explorer.py` | Browse the stored chunks per file, with text search and page filter (open it with **🧩 Browse chunks** in the sidebar) |
 
 ## Hybrid search
 

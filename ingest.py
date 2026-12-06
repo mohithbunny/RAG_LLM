@@ -2,8 +2,6 @@
 
 Run:  python ingest.py
 """
-import shutil
-
 from langchain_chroma import Chroma
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -43,15 +41,15 @@ def build_vector_store() -> dict:
     chunks = split_documents(docs)
 
     # Fresh rebuild so removed/changed PDFs don't leave stale chunks behind.
-    if config.CHROMA_DIR.exists():
-        shutil.rmtree(config.CHROMA_DIR)
-
-    Chroma.from_documents(
-        documents=chunks,
-        embedding=get_embeddings(),
+    # Reset through Chroma's API rather than deleting files: on Windows the
+    # files stay locked while any open client (e.g. the running app) uses them.
+    store = Chroma(
         collection_name=config.COLLECTION_NAME,
+        embedding_function=get_embeddings(),
         persist_directory=str(config.CHROMA_DIR),
     )
+    store.reset_collection()
+    store.add_documents(chunks)
     files = {d.metadata.get("source") for d in docs}
     return {"pages": len(docs), "chunks": len(chunks), "files": len(files)}
 

@@ -38,6 +38,9 @@ with st.sidebar:
     for p in pdfs:
         st.write(f"• {p.name}")
 
+    if st.button("🧩 Browse chunks", use_container_width=True):
+        st.switch_page("pages/1_Chunk_Explorer.py")
+
     if st.button("🔄 Re-index documents", use_container_width=True):
         get_pipeline.clear()  # release the Chroma handle before rebuilding
         with st.spinner("Loading, chunking and embedding PDFs..."):
@@ -86,11 +89,12 @@ if "messages" not in st.session_state:
 
 
 def render_sources(sources):
-    with st.expander(f"Sources ({len(sources)} chunks)"):
+    """Outer panel lists the citations; each citation expands on its own."""
+    with st.expander(f"📚 Sources ({len(sources)})"):
         for i, s in enumerate(sources, 1):
             tag = f" · `{s['retrieved_by']}`" if s.get("retrieved_by") else ""
-            st.markdown(f"**{i}. {s['file']} — page {s['page']}**{tag}")
-            st.text(s["content"])
+            with st.expander(f"{i}. {s['file']} — page {s['page']}{tag}", expanded=False):
+                st.text(s["content"])
 
 
 for msg in st.session_state.messages:
