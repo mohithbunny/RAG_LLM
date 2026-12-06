@@ -33,9 +33,11 @@ The question is embedded with the same model used at ingestion (`BAAI/bge-small-
 - **Index:** when the pipeline starts, `_build_bm25()` reads every chunk stored in Chroma (`vector_store.get()`) and builds an in-memory BM25 index from them. Both searches therefore always cover the same chunks, and no extra data is stored on disk.
 - **Tokenizing:** `tokenize()` lowercases text and keeps only word characters, so `"LSTM,"` in a PDF matches `"lstm"` in a question.
 - **Scoring:** BM25 gives a chunk a higher score when:
-  - it contains the question's words several times;
-  - those words are rare across all chunks (a match on "doctor" counts more than a match on "the");
-  - it isn't padded with lots of unrelated text.
+  - it contains the question's words several times;  (frequency even if a  word appears many times then rank doesn increases beacuase of dimnishing return(a function this lets happen)
+  - those words are rare across all chunks (a match on "doctor" counts more than a match on "the");  (Rarity)
+  - it isn't padded with lots of unrelated text. (Length)
+  - also if there are unequal lengths in chunks then bm25 normalizes (Length)
+  - thus it does focuses on rarity,length,frequency.
 - **Filtering:** chunks with a score of 0 (no words shared with the question) are dropped. A nonsense query therefore returns no keyword results instead of filler.
 
 ### 3. Fusion: `reciprocal_rank_fusion()`
