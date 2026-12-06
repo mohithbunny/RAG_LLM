@@ -435,3 +435,127 @@ The same 10-question test set as in the evaluation section above, with and witho
 | `config.py` | `RERANK`, `RERANKER_MODEL`, `RERANK_CANDIDATES` |
 | `app.py` | Sidebar toggle; rerank score and previous rank on each citation |
 | `evaluation.py`, `pages/2_score_finder.py` | `+ rerank` evaluation modes |
+
+---
+
+## Deployment with Docker
+
+### Why Docker is needed for deployment
+
+An app that runs on your laptop depends on much more than its code: the operating system, the Python version, hundreds of installed packages, downloaded models and environment variables. A server has none of that set up, and usually runs a different operating system (Linux instead of Windows). Docker packages **all of it** into one **image** that runs the same way everywhere.
+
+**This project has already hit problems Docker prevents:**
+- **Wrong Python version:** the machine had Python 3.15, which some dependencies (PyTorch, zstandard) don't support yet, so Python 3.12 had to be installed alongside it. A Docker image pins `python:3.12-slim`, so every machine gets exactly 3.12.
+- **Windows vs Linux:** the Windows file-locking problem with re-indexing only exists on Windows. Servers run Linux. With Docker you test locally on the same Linux setup the server uses.
+- **Heavy, fragile installs:** PyTorch, sentence-transformers, Chroma and two ML models must all be installed and downloaded correctly. Docker does it once, at build time, and every deployment reuses the result.
+
+**What Docker gives you:**
+
+| Benefit | What it means for this app |
+|---|---|
+| **Reproducibility** | Same OS, Python, packages and models on every machine: "works on my machine" = works in production |
+| **Portability** | One image runs on Render, Hugging Face Spaces, Railway, Fly.io, AWS, Azure, GCP or your own server, with no platform-specific setup |
+| **Isolation** | The app's dependencies don't clash with anything else on the server (or on your laptop) |
+| **Fast, predictable startup** | Models and the vector index are built into the image, so the app starts without downloading anything |
+| **Easy rollback** | Each build is a versioned image; going back means running the previous one |
+| **Security** | Runs as a non-root user; secrets such as `GROQ_API_KEY` are passed at runtime, never stored in the image |
+| **Scaling** | Platforms can start more identical copies of the same image when traffic grows |
+
+**When Docker isn't required:** platforms with a native Python option (Render's Python runtime, Streamlit Community Cloud) can install `requirements.txt` for you. That's quicker to set up but tied to that platform's environment; see [Render without Docker](#render-without-docker) below. Hugging Face Spaces needs Docker for this app.
+
+**Key terms:**
+
+| Term | Meaning |
+|---|---|
+| **Dockerfile** | The recipe: step-by-step instructions to build the image |
+| **Image** | The built, read-only package: OS + Python + packages + models + code |
+| **Container** | A running instance of an image |
+| **Layer** | Each Dockerfile step is cached as a layer; unchanged steps aren't rebuilt |
+| **Registry** | Where images are stored and shared (Docker Hub, GitHub Container Registry and others) |
+
+### What the Dockerfile does
+
+[Dockerfile](Dockerfile) builds one image that works locally, on Render and on Hugging Face Spaces:
+
+| Step | Why |
+|---|---|
+| `FROM python:3.12-slim` | Small Linux base image with Python 3.12 |
+| Create user `user` (UID 1000) | Runs as a non-root user; required by Hugging Face Spaces |
+| Install CPU-only PyTorch first | The default Linux PyTorch includes GPU (CUDA) libraries, adding about 2.5 GB that a CPU server can't use |
+| Copy `requirements.txt`, then `pip install` | In its own layer, so code changes don't reinstall all packages |
+| Copy the code and `data/` PDFs (`--chown=user`) | Ownership lets the app write uploads and rebuild the index |
+| Download the embedding and reranker models, then run `python ingest.py` | Models and the vector index are inside the image: fast startup, no runtime downloads |
+| `HEALTHCHECK` on `/_stcore/health` | The platform can tell when the app is up, and restart it if it stops responding |
+| Start Streamlit on `$PORT` (default 7860), address `0.0.0.0` | Render provides `$PORT`; Spaces and local runs use 7860; `0.0.0.0` accepts outside connections |
+
+[.dockerignore](.dockerignore) keeps `.venv/`, `.env` (your secret key), `.git/` and `chroma_db/` out of the image. The index is rebuilt inside it.
+
+### Run with Docker locally
+
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) (on Windows, with WSL 2 enabled).
+
+```powershell
+docker build -t rag-app .
+docker run -p 7860:7860 --env-file .env rag-app
+```
+
+Open http://localhost:7860. `--env-file .env` passes your Groq key at runtime. The first build takes several minutes; rebuilds after code changes are much faster thanks to layer caching.
+
+### Deploy to Render (Docker)
+
+1. Commit `Dockerfile` and `.dockerignore` and push to GitHub. Make sure your PDFs in `data/` are committed; the index is built from them.
+2. On [render.com](https://render.com): **New → Web Service → connect your GitHub repo**.
+3. **Language:** Docker (detected from the `Dockerfile`).
+4. **Instance type:** 2 GB RAM or more. The models and PyTorch need about 1–1.5 GB, so the 512 MB free tier will likely run out of memory.
+5. **Environment:** add `GROQ_API_KEY`.
+6. **Advanced → Health Check Path:** `/_stcore/health`.
+7. **Create Web Service.** Every push to the branch rebuilds and redeploys.
+
+#### Render without Docker
+
+Choose **Language: Python 3** instead and set:
+
+| Field | Value |
+|---|---|
+| Build Command | `pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt && python ingest.py` |
+| Start Command | `streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true` |
+| Environment | `GROQ_API_KEY`, `PYTHON_VERSION=3.12.10`, `HF_HOME=/opt/render/project/src/.cache` |
+
+`HF_HOME` keeps the models downloaded during the build inside the project folder, which is the part Render carries over to the running app.
+
+### Deploy to Hugging Face Spaces
+
+The free **CPU basic** hardware has enough RAM for this app. Guide: https://huggingface.co/docs/hub/spaces-sdks-docker
+
+1. Create a Space at https://huggingface.co/new-space with **SDK: Docker → Blank** and **Hardware: CPU basic**. Choose **Private** if your PDFs are confidential.
+2. **Settings → Variables and secrets → New secret:** `GROQ_API_KEY`.
+3. In the Space repository, `README.md` must start with this header (it configures the Space):
+   ```yaml
+   ---
+   title: PDF RAG Chat
+   emoji: 📄
+   colorFrom: blue
+   colorTo: indigo
+   sdk: docker
+   app_port: 7860
+   pinned: false
+   ---
+   ```
+4. Push the code. PDFs must go through Git LFS:
+   ```powershell
+   git lfs install
+   git lfs track "*.pdf"
+   git add .gitattributes
+   git commit -m "Track PDFs with Git LFS"
+   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
+   git push space master:main
+   ```
+   Use an HF access token with **Write** permission (https://huggingface.co/settings/tokens) as the password. Don't put it in the remote URL. Alternatively, upload the files in the browser under **Files → Add file → Upload files**.
+5. Follow the build in the **Logs** tab. The app runs at `https://<your-username>-<space-name>.hf.space`.
+
+### Things to know when deploying
+
+- **Storage is temporary:** on Render and Spaces, the disk resets on every redeploy or restart. PDFs uploaded through the app and indexes rebuilt with **Re-index** are lost. To make documents permanent, commit them to `data/` and push; the build re-indexes them. For uploads that survive restarts, use the platform's persistent disk/storage (paid) or a hosted vector database.
+- **Public apps are public:** anyone with the URL can chat (using your Groq quota), upload PDFs and re-index. Add a login, or hide the upload and re-index controls, before sharing widely.
+- **Never commit or bake in secrets:** `.env` is excluded by both `.gitignore` and `.dockerignore`. Set `GROQ_API_KEY` in the platform's settings.
+- **File uploads failing on Hugging Face Spaces (error 403):** Spaces show the app inside an iframe, which can trip Streamlit's XSRF protection. A common fix is adding `--server.enableXsrfProtection=false` to the start command, which weakens a security check, so only do it if uploads fail.

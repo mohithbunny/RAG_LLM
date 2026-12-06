@@ -1,0 +1,14 @@
+# Local environment and secrets: never copy into the image
+.venv/
+.env
+.git/
+__pycache__/
+*.pyc
+
+# Rebuilt inside the image
+chroma_db/
+.cache/
+
+# Not needed at runtime
+New Text Document.txt
+.vscode/
