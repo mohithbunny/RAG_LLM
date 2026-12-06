@@ -49,11 +49,29 @@ The first run downloads the embedding model (~130 MB) from Hugging Face. After t
 | `rag_chain.py` | Retriever + prompt + ChatGroq chain (`RAGPipeline`) |
 | `app.py` | Streamlit chat UI with streaming answers and source citations |
 
+## Hybrid search
+
+Retrieval runs two searches and merges the results with Reciprocal Rank Fusion (RRF):
+
+- **Vector** (Chroma + embeddings): matches meaning and synonyms.
+- **Keyword** (BM25, built in memory from the chunks stored in Chroma): matches exact terms such as names, codes, acronyms and numbers.
+
+Switch modes in the app sidebar, or from the CLI:
+```powershell
+python rag_chain.py "doctor note" --mode hybrid    # or vector / keyword
+```
+Each source shows which retriever found it (`vector`, `keyword` or `vector+keyword`).
+
+See [HYBRID_SEARCH.md](HYBRID_SEARCH.md) for a full explanation, a worked example and tuning tips.
+
 ## Tuning
 
 Edit `config.py`:
 - `CHUNK_SIZE` / `CHUNK_OVERLAP`: smaller chunks give more precise retrieval; larger chunks give more context.
 - `TOP_K`: the number of chunks sent to the LLM.
+- `RETRIEVAL_MODE`: the default search mode (`hybrid`, `vector` or `keyword`).
+- `CANDIDATE_K`: chunks fetched from each retriever before fusion.
+- `VECTOR_WEIGHT` / `KEYWORD_WEIGHT`: raise one to favour semantic or exact-term matches.
 - `GROQ_MODEL`: any Groq chat model (e.g. `llama-3.1-8b-instant` for speed).
 
 Re-run `python ingest.py` after changing chunk settings or the embedding model.

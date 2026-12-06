@@ -51,6 +51,20 @@ with st.sidebar:
             )
 
     st.divider()
+    st.header("🔎 Retrieval")
+    mode_labels = {
+        "hybrid": "Hybrid (vector + keyword)",
+        "vector": "Vector (semantic)",
+        "keyword": "Keyword (BM25)",
+    }
+    retrieval_mode = st.radio(
+        "Search mode",
+        options=list(mode_labels),
+        format_func=mode_labels.get,
+        index=list(mode_labels).index(config.RETRIEVAL_MODE),
+    )
+
+    st.divider()
     st.caption(f"LLM: `{config.GROQ_MODEL}` (Groq)")
     st.caption(f"Embeddings: `{config.EMBEDDING_MODEL}`")
     if st.button("🗑️ Clear chat", use_container_width=True):
@@ -74,7 +88,8 @@ if "messages" not in st.session_state:
 def render_sources(sources):
     with st.expander(f"Sources ({len(sources)} chunks)"):
         for i, s in enumerate(sources, 1):
-            st.markdown(f"**{i}. {s['file']} — page {s['page']}**")
+            tag = f" · `{s['retrieved_by']}`" if s.get("retrieved_by") else ""
+            st.markdown(f"**{i}. {s['file']} — page {s['page']}**{tag}")
             st.text(s["content"])
 
 
@@ -93,7 +108,7 @@ if question := st.chat_input("Ask a question about your documents..."):
         pipeline = get_pipeline()
         try:
             with st.spinner("Retrieving relevant chunks..."):
-                docs = pipeline.retrieve(question)
+                docs = pipeline.retrieve(question, retrieval_mode)
             answer = st.write_stream(pipeline.stream_answer(question, docs))
         except Exception as e:  # surface Groq/API errors in the UI
             st.error(f"Error: {e}")
@@ -104,6 +119,7 @@ if question := st.chat_input("Ask a question about your documents..."):
                 "file": Path(d.metadata.get("source", "unknown")).name,
                 "page": d.metadata.get("page", 0) + 1,
                 "content": d.page_content,
+                "retrieved_by": d.metadata.get("retrieved_by", ""),
             }
             for d in docs
         ]

@@ -6,5 +6,6 @@ langchain-chroma
 langchain-huggingface
 sentence-transformers
 pypdf
+rank_bm25
 streamlit
 python-dotenv

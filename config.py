@@ -19,7 +19,12 @@ CHUNK_OVERLAP = 200
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 
 # Retrieval
-TOP_K = 4
+RETRIEVAL_MODE = "hybrid"  # "hybrid" | "vector" | "keyword"
+TOP_K = 4                  # chunks sent to the LLM
+CANDIDATE_K = 10           # chunks fetched from each retriever before fusion
+VECTOR_WEIGHT = 0.5        # RRF weight for semantic (embedding) search
+KEYWORD_WEIGHT = 0.5       # RRF weight for BM25 keyword search
+RRF_K = 60                 # RRF damping constant (60 is the standard value)
 
 # LLM (Groq)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
