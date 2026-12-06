@@ -7,15 +7,10 @@ from pathlib import Path
 import streamlit as st
 
 import config
+from app_state import get_pipeline
 from ingest import build_vector_store
-from rag_chain import RAGPipeline
 
 st.set_page_config(page_title="PDF RAG Chat", page_icon="📄", layout="wide")
-
-
-@st.cache_resource(show_spinner="Loading embedding model and vector store...")
-def get_pipeline() -> RAGPipeline:
-    return RAGPipeline()
 
 
 def index_exists() -> bool:
@@ -38,10 +33,12 @@ with st.sidebar:
     for p in pdfs:
         st.write(f"• {p.name}")
 
-    if st.button("🧩 Browse chunks", use_container_width=True):
+    if st.button("🧩 Browse chunks", width="stretch"):
         st.switch_page("pages/1_Chunk_Explorer.py")
+    if st.button("📊 score_finder", width="stretch"):
+        st.switch_page("pages/2_score_finder.py")
 
-    if st.button("🔄 Re-index documents", use_container_width=True):
+    if st.button("🔄 Re-index documents", width="stretch"):
         get_pipeline.clear()  # release the Chroma handle before rebuilding
         with st.spinner("Loading, chunking and embedding PDFs..."):
             stats = build_vector_store()
@@ -66,11 +63,18 @@ with st.sidebar:
         format_func=mode_labels.get,
         index=list(mode_labels).index(config.RETRIEVAL_MODE),
     )
+    use_rerank = st.toggle(
+        "Rerank results (cross-encoder)",
+        value=config.RERANK,
+        help=f"Rescore the top {config.RERANK_CANDIDATES} chunks with "
+        f"`{config.RERANKER_MODEL}` and keep the best {config.TOP_K}.",
+    )
 
     st.divider()
     st.caption(f"LLM: `{config.GROQ_MODEL}` (Groq)")
     st.caption(f"Embeddings: `{config.EMBEDDING_MODEL}`")
-    if st.button("🗑️ Clear chat", use_container_width=True):
+    st.caption(f"Reranker: `{config.RERANKER_MODEL}`")
+    if st.button("🗑️ Clear chat", width="stretch"):
         st.session_state.messages = []
 
 # ---------------- Main: chat ----------------
@@ -93,6 +97,8 @@ def render_sources(sources):
     with st.expander(f"📚 Sources ({len(sources)})"):
         for i, s in enumerate(sources, 1):
             tag = f" · `{s['retrieved_by']}`" if s.get("retrieved_by") else ""
+            if s.get("rerank_score") is not None:
+                tag += f" · rerank {s['rerank_score']:.3f} (was #{s['rrf_rank']})"
             with st.expander(f"{i}. {s['file']} — page {s['page']}{tag}", expanded=False):
                 st.text(s["content"])
 
@@ -111,8 +117,9 @@ if question := st.chat_input("Ask a question about your documents..."):
     with st.chat_message("assistant"):
         pipeline = get_pipeline()
         try:
-            with st.spinner("Retrieving relevant chunks..."):
-                docs = pipeline.retrieve(question, retrieval_mode)
+            spinner = "Retrieving and reranking chunks..." if use_rerank else "Retrieving relevant chunks..."
+            with st.spinner(spinner):
+                docs = pipeline.retrieve(question, retrieval_mode, rerank=use_rerank)
             answer = st.write_stream(pipeline.stream_answer(question, docs))
         except Exception as e:  # surface Groq/API errors in the UI
             st.error(f"Error: {e}")
@@ -124,6 +131,8 @@ if question := st.chat_input("Ask a question about your documents..."):
                 "page": d.metadata.get("page", 0) + 1,
                 "content": d.page_content,
                 "retrieved_by": d.metadata.get("retrieved_by", ""),
+                "rerank_score": d.metadata.get("rerank_score"),
+                "rrf_rank": d.metadata.get("rrf_rank"),
             }
             for d in docs
         ]

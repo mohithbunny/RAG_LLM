@@ -1,0 +1,119 @@
+{
+  "created": "2026-12-06T20:09:30",
+  "model": "openai/gpt-oss-120b",
+  "seed": 42,
+  "chunk_size": 1000,
+  "chunk_overlap": 200,
+  "items": [
+    {
+      "qid": 1,
+      "question": "When was the chatbot ELIZA, the early rule‑based system, first created?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 2,
+      "page_index": 1,
+      "chunk_no": 4,
+      "start": 800,
+      "content": "The journey of Large Language Models (LLMs) started decades ago with simple\nrule-based systems and evolved into today’s powerful AI-driven models. Let’s\nexplore how we got here!\n1. The First Steps in NLP (1960s - 1990s)\nThe journey of Large Language Models (LLMs) began in 1966 with ELIZA, a\nsimple chatbot that mimicked conversation using predefined rules but lacked\ntrue understanding. By the 1980s, AI transitioned from manual rules to\nstatistical models, improving text analysis. In the 1990s, Recurrent Neural\nNetworks (RNNs) introduced the ability to process sequential data, laying the\nfoundation for modern NLP.\n2. The Rise of Neural Networks and Machine Learning (1997 - 2010)\nA breakthrough came in 1997 with Long Short-Term Memory (LSTM), which solved\nRNNs’ memory limitations, making AI better at understanding long sentences.\nBy 2010, tools like Stanford’s CoreNLP helped researchers process text more\nefficiently.\n3. The AI Revolution and the Birth of Modern LLMs (2011 - 2017)"
+    },
+    {
+      "qid": 2,
+      "question": "When was the article on the history and evolution of LLMs last updated?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 1,
+      "page_index": 0,
+      "chunk_no": 1,
+      "start": 0,
+      "content": "geeksforgeeks\nsearch icon\nCourses\nSale\nTutorials\nPractice\nJobs\nSign In\nDSA\nPractice Problems\nC\nC++\nJava\nPython\nJavaScript\nData Science\nMachine Learning\nCourses\nLinux\nDevOps\nSign In\nShare Your Experiences\nHow to Become\nRoadmap\nInterview Preparation\nProject Ideas\nTutorials\nCourses\nBuild with Codex\nOnly for Tech Working Professionals\n1-MONTH\nFREE\nChatGPT Plus\nRequest Invite\nHistory and Evolution of LLMs\nLast Updated :\n23 Jul, 2025\nAI has completely transformed the interaction pattern between humans and\ncomputers. Evolved from basic rule-based chatbots up to gigantic systems\ncalled Large Language Models (LLMs) that can generate human-like text, AI\ncommunication has indeed emerged. It has changed the industries linked with\ncustomer service, content generation, code writing, and research.\nHistory--and-Evolution--of-LLMs\nHistory and Evolution of LLMs\nThis article explores the journey of Large Language Models (LLMs), starting"
+    },
+    {
+      "qid": 3,
+      "question": "Which companies are mentioned as working on AI systems that become aware of context and evolve in real time?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 5,
+      "page_index": 4,
+      "chunk_no": 13,
+      "start": 1571,
+      "content": "concerns arise with large-scale AI models. Because of these, researchers are\nstudying other energy-efficient architectures, such as sparse expert models,\nto make reiteration efforts less environmentally impactful while still being\nhigh-performance.\nAs LLMs become more integrated into various applications, addressing these\nethical and environmental challenges is crucial to ensure that AI\ntechnologies benefit society responsibly and sustainably.\nFuture of LLM\nThe next wave of Large Language Models (LLMs) will push the boundaries of AI\nintelligence, making them more adaptive, interactive, and efficient. Here’s\nwhat lies ahead:\nAdaptive AI: Models That Evolve in Real Time\nAI system is fed with an open-world model and looks out to observe changes\nlike a regular human. Companies like Anthropic and OpenAI are looking to\nimplement a system whereby AIs will be made aware of context and will evolve\nin real-time to improve their performance, negating the need for data"
+    },
+    {
+      "qid": 4,
+      "question": "What 2017 paper introduced the Transformer architecture that revolutionized large language models?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 2,
+      "page_index": 1,
+      "chunk_no": 5,
+      "start": 1639,
+      "content": "By 2010, tools like Stanford’s CoreNLP helped researchers process text more\nefficiently.\n3. The AI Revolution and the Birth of Modern LLMs (2011 - 2017)\nThe AI revolution gained momentum in 2011 with Google Brain, which leveraged\nbig data and deep learning for advanced language processing. In 2013,\nWord2Vec improved AI’s ability to understand word relationships through\nnumerical representations. Then in 2017, Google introduced Transformers in\n“Attention is All You Need,” revolutionizing LLMs by making them faster,\nsmarter, and more powerful.\n4. The Deep Learning Era: Large-Scale LLMs Take Over (2018 - Present)\nThe deep learning era took off in 2018 with BERT, which enhanced context\nunderstanding in sentences. OpenAI’s GPT series (2018-2024) transformed AI-\npowered text generation, while platforms like Hugging Face and Meta’s LLaMA\nmade open-source LLMs widely accessible, shaping the future of AI-driven\napplications.\nComparison of Major Large Language Models (LLMs)\nModel\nYear\nDeveloper"
+    },
+    {
+      "qid": 5,
+      "question": "How many days of paid annual leave are employees entitled to each year?",
+      "file": "sample_leave_policy.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\sample_leave_policy.pdf",
+      "page": 1,
+      "page_index": 0,
+      "chunk_no": 1,
+      "start": 0,
+      "content": "Acme Leave Policy 2026\nEmployees receive 24 days of paid annual leave per year.\nUnused leave up to 5 days can be carried over to the next year.\nSick leave requires a doctor’s note after 3 consecutive days."
+    },
+    {
+      "qid": 6,
+      "question": "Which companies are cited as pioneering the deep integration of personalized AI into operating systems?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 5,
+      "page_index": 4,
+      "chunk_no": 14,
+      "start": 2396,
+      "content": "implement a system whereby AIs will be made aware of context and will evolve\nin real-time to improve their performance, negating the need for data\ncollection of feedback loops running on existing databases.\nPersonalized AI Assistants: Smarter and More Context-Aware\nThe new waves of the future will be AI assistants, which sometimes understand\nusers better than friends or relatives, truly recalling past interactions and\nchanging the response accordingly. Wouldn't it be great to have AI customize\nits tone and recommendations and also change the methods of problem-solving\njust because a user does it in a particular style? Personalized AI into the\noperating system would redefine all digital interaction in daily life, with\npioneering companies like Apple and Microsoft in the business of deeply\nembedding an AI system.\nBeyond Text: LLMs in Robotics, VR, and the Metaverse\nLLMs are moving beyond text processing and into real-world applications. The"
+    },
+    {
+      "qid": 7,
+      "question": "Which deep learning architecture do most Large Language Models use to analyze context?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 2,
+      "page_index": 1,
+      "chunk_no": 3,
+      "start": 0,
+      "content": "Future of LLM\nWhat is a Large Language Model (LLM)?\nA Large Language Model (LLM), as the name suggests, is an AI which has been\ntrained with tremendous amounts of textual data to understand and generate\nresponses that sound like human beings. Most of these models employ deep\nlearning techniques with transformers to analyze context and anticipate what\nmakes a good next word following some tokens in a sentence. This simple\nmechanism, however, allows it to do complex tasks such as question-answering,\nsummarizing information, translating languages, and even writing code.\nWhile LLMs might seem like advanced autocomplete systems, they go beyond\nsimple text prediction. They can:\nReason and infer insights from text\nGenerate creative content\nRecall factual information\nHistory and Evolution of LLMs\nThe journey of Large Language Models (LLMs) started decades ago with simple\nrule-based systems and evolved into today’s powerful AI-driven models. Let’s\nexplore how we got here!"
+    },
+    {
+      "qid": 8,
+      "question": "Which emerging applications for large language models are listed, including adaptive learning, robotics, and the metaverse?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 1,
+      "page_index": 0,
+      "chunk_no": 2,
+      "start": 794,
+      "content": "History--and-Evolution--of-LLMs\nHistory and Evolution of LLMs\nThis article explores the journey of Large Language Models (LLMs), starting\nfrom the older rule-based systems to today’s powerful AI-driven models. We’ll\ndiscuss key breakthroughs that have helped these models evolve rapidly, as\nwell as the different types of LLMs that exist today. The article will also\ncover how these models are being used in various industries and the\nchallenges they face, such as bias, privacy concerns, and environmental\nimpact. Finally, we’ll look at what the future holds for LLMs, including\npossibilities like adaptive learning, robotics, and the metaverse. Let’s dive\nin!\nTable of Content\nWhat is a Large Language Model (LLM)?\nHistory and Evolution of LLMs\nComparison of Major Large Language Models (LLMs)\nDifferent Types of LLMs\nLimitation and Concerns"
+    },
+    {
+      "qid": 9,
+      "question": "Which AI model is specifically designed to analyze stock trends and financial news?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 4,
+      "page_index": 3,
+      "chunk_no": 10,
+      "start": 1626,
+      "content": "doctors by understanding medical texts and answering health-related queries,\nwhile BloombergGPT is tailored for financial markets, analyzing stock trends\nand news. These models ensure AI delivers expert-level accuracy in\nspecialized fields.\nLimitation and Concerns"
+    },
+    {
+      "qid": 10,
+      "question": "Which AI application has been shown by research to discriminate against Black applicants?",
+      "file": "history_llms.pdf",
+      "source": "C:\\Users\\MohithGilakathula\\Documents\\misc\\rag_build\\data\\history_llms.pdf",
+      "page": 5,
+      "page_index": 4,
+      "chunk_no": 11,
+      "start": 0,
+      "content": "Large Language Models (LLMs) have revolutionized how we interact with\ntechnology, but their rise brings several challenges and ethical dilemmas\nthat require careful consideration.\n1. The Bias Problem: When AI Learns the Wrong Things\nLLMs learn from vast datasets that may contain biases present in society.\nWhen biases are present in the data used to train AI systems, they can be\nincorporated and even enhanced into the AI systems, resulting in unfair\noutcomes. Research reveals that AI models that are used in mortgage lending\nare likely to discriminate against Black applicants, as it reflects the\nprevailing social bias. However, in the case of AI tools in hiring, they tend\nto prefer some groups of candidates over others, which is a significant issue\nfor fairness and equality.\n2. Privacy Risks: Who Owns the Data LLMs Learn From?\nLLMs are trained across huge datasets, which may include copyright and\nprivate materials, though such practice raises ethics on ownership and"
+    }
+  ]
+}

@@ -26,6 +26,11 @@ VECTOR_WEIGHT = 0.5        # RRF weight for semantic (embedding) search
 KEYWORD_WEIGHT = 0.5       # RRF weight for BM25 keyword search
 RRF_K = 60                 # RRF damping constant (60 is the standard value)
 
+# Reranking (cross-encoder, local, free, no API key)
+RERANK = True              # default for the chat; can be toggled in the app sidebar
+RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"  # or "BAAI/bge-reranker-base" (slower, more accurate)
+RERANK_CANDIDATES = 20     # fused chunks the reranker rescores before keeping the top TOP_K
+
 # LLM (Groq)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")

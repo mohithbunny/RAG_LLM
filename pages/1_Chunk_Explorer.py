@@ -1,12 +1,11 @@
 """Chunk Explorer: browse the chunks stored in the vector store, grouped by file."""
 import html
 import re
-from pathlib import Path
 
 import streamlit as st
-from langchain_chroma import Chroma
 
 import config
+from chunk_store import load_all_chunks
 
 st.set_page_config(page_title="Chunk Explorer", page_icon="🧩", layout="wide")
 
@@ -20,27 +19,10 @@ def index_version() -> float:
 @st.cache_data(show_spinner="Loading chunks...")
 def load_chunks(_version: float) -> dict[str, list[dict]]:
     """Read every chunk from Chroma (no embedding model needed) and group by file."""
-    store = Chroma(
-        collection_name=config.COLLECTION_NAME,
-        persist_directory=str(config.CHROMA_DIR),
-    )
-    data = store.get(include=["documents", "metadatas"])
     by_file: dict[str, list[dict]] = {}
-    for chunk_id, text, meta in zip(data["ids"], data["documents"], data["metadatas"]):
-        meta = meta or {}
-        by_file.setdefault(Path(meta.get("source", "unknown")).name, []).append(
-            {
-                "id": chunk_id,
-                "page": meta.get("page", 0) + 1,  # PyPDF pages are 0-indexed
-                "start": meta.get("start_index", 0),
-                "content": text,
-            }
-        )
-    for chunks in by_file.values():
-        chunks.sort(key=lambda c: (c["page"], c["start"]))
-        for i, c in enumerate(chunks, 1):
-            c["num"] = i
-    return dict(sorted(by_file.items()))
+    for c in load_all_chunks():  # already sorted by file, page, position
+        by_file.setdefault(c["file"], []).append(c)
+    return by_file
 
 
 def highlight(text: str, term: str) -> str:
@@ -55,7 +37,7 @@ def highlight(text: str, term: str) -> str:
 # ---------------- Header ----------------
 top_left, top_right = st.columns([4, 1])
 top_left.title("🧩 Chunk Explorer")
-if top_right.button("⬅️ Back to chat", use_container_width=True):
+if top_right.button("⬅️ Back to chat", width="stretch"):
     st.switch_page("app.py")
 
 if not (config.CHROMA_DIR / "chroma.sqlite3").exists():
@@ -105,7 +87,7 @@ for tab, file_name in zip(tabs, selected_files):
         for c in shown:
             hits = c["content"].lower().count(search.lower()) if search else 0
             label = (
-                f"Chunk {c['num']} · Page {c['page']} · "
+                f"Chunk {c['chunk_no']} · Page {c['page']} · "
                 f"chars {c['start']}–{c['start'] + len(c['content'])} · "
                 f"{len(c['content'])} chars"
                 + (f" · {hits} match(es)" if hits else "")
